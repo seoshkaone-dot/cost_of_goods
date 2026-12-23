@@ -2,9 +2,20 @@ from cost_manager import CostManager
 
 manager = CostManager()
 
-print(manager.cost_price_and_recipes)
+while True:
+    print('1 - Вывод цен на продукты', '2 - Расчет по рецепту', sep='\n')
+    c = int(input(': '))
+    if c == 1:
+        for i in manager.products():
+            print(i, ':', manager.products()[i])
+    elif c == 2:
+        l = list(manager.recipes())
+        for i in range(len(l)):
+            print(i + 1, '-', l[i])
+        c0 = l[int(input(': ')) - 1]
+        recipe = manager.recipes()[c0]
+        products = manager.products()
+        s0 = sum(recipe.values())
+        s1 = sum(products[name] * grams / 1000 for name, grams in recipe.items())
 
-'''for i in recipes[name_recipe]:
-    s0 += recipes[name_recipe][i]
-    s1 += (cost_price[i] / 1000) * recipes[name_recipe][i]
-print(s1 / (s0 / 1000))'''
+        print(c0, int(s1 / (s0 / 1000)))
