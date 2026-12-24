@@ -10,8 +10,8 @@ class CostManager:
             return json.load(f)
 
     def recipes(self):
-            recipes = self.products_and_recipes['recipes']
-            return recipes
+        recipes = self.products_and_recipes['recipes']
+        return recipes
 
     def products(self):
         products = self.products_and_recipes['products']
