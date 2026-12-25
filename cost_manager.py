@@ -23,3 +23,9 @@ class CostManager:
     def products(self):
         products = self.products_and_recipes['products']
         return products
+    
+    def list_recipes(self):
+        return list(self.products_and_recipes['recipes'])
+
+    def list_products(self):
+        return list(self.products_and_recipes['products'])

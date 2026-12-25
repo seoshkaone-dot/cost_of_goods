@@ -9,7 +9,7 @@ while True:
         for i in manager.products():
             print(i, ':', manager.products()[i])
         if input('Желаете поменять цену у продукта? y/n - ') == 'y':
-            l = list(manager.products())
+            l = manager.list_products()
             for i in range(len(l)):
                 print(i + 1, '-', l[i])
             c0 = l[int(input(': ')) - 1]
@@ -20,7 +20,7 @@ while True:
         else:
             continue
     elif c == 2:
-        l = list(manager.recipes())
+        l = manager.list_recipes()
         for i in range(len(l)):
             print(i + 1, '-', l[i])
         c0 = l[int(input(': ')) - 1]
@@ -30,4 +30,4 @@ while True:
         s0 = sum(recipe.values())
         s1 = sum(products[name] * grams / 1000 for name, grams in recipe.items())
 
-        print(c0, '100% -', int(s1 / (s0 / 1000)), str(p) + '%', int((s1 / (s0 / 1000)) * (p / 100)))
+        print(c0, '100% -', int(s1 / (s0 / 1000)), str(p) + '% -', int((s1 / (s0 / 1000)) * (p / 100)))
