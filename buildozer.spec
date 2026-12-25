@@ -14,7 +14,7 @@ android.ndk = 28c
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 # Белый список файлов
-source.include_patterns = main.py, kivy_app.py, recipe_manager.py, recipes.json
+source.include_patterns = main.py, kivy_app.py, cost_manager.py, products_and_recipes.json, Butcher’s Ledger Kitchen Background.png
 
 [buildozer]
 log_level = 2
