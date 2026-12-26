@@ -1,6 +1,6 @@
 [app]
-title = Интерактивная книга рецептов
-package.name = recipebook
+title = Себестоимость продукции
+package.name = costofprice
 package.domain = org.interactive
 source.dir = .
 source.include_exts = py,json,png
