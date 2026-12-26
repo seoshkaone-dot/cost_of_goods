@@ -25,8 +25,9 @@ jobs:
 
       - name: Expose sdkmanager to Buildozer
         run: |
+          ln -sfn 16.0 "$ANDROID_HOME/cmdline-tools/latest"
           mkdir -p "$ANDROID_HOME/tools/bin"
-          ln -sf "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
 
       - name: Build debug APK
         run: buildozer -v android debug
