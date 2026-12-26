@@ -12,7 +12,9 @@ android.api = 33
 android.minapi = 21
 android.ndk = 28c
 android.archs = arm64-v8a
+android.sdk_path = .buildozer/android/platform/android-sdk
 android.accept_sdk_license = True
+android.skip_update = True
 # Белый список файлов
 source.include_patterns = main.py, kivy_app.py, cost_manager.py, products_and_recipes.json, Butcher’s Ledger Kitchen Background.png
 
