@@ -262,6 +262,30 @@ class CostPriceApp(App):
         calculate.bind(on_release=lambda *_args: self.calculate_recipe())
         panel.add_widget(calculate)
 
+        recipe_actions = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=dp(48),
+            spacing=dp(6),
+        )
+        add_recipe = Button(
+            text='Добавить рецепт',
+            background_normal='',
+            background_color=COLORS['gold'],
+            color=COLORS['ink'],
+        )
+        delete_recipe = Button(
+            text='Удалить рецепт',
+            background_normal='',
+            background_color=COLORS['brown'],
+            color=COLORS['light'],
+        )
+        add_recipe.bind(on_release=lambda *_args: self.show_add_recipe_popup())
+        delete_recipe.bind(on_release=lambda *_args: self.confirm_delete_recipe())
+        recipe_actions.add_widget(add_recipe)
+        recipe_actions.add_widget(delete_recipe)
+        panel.add_widget(recipe_actions)
+
         self.result_scroll = ScrollView(do_scroll_x=False)
         self.result_label = Label(
             text='Выберите рецепт и нажмите «Рассчитать»',
@@ -276,6 +300,153 @@ class CostPriceApp(App):
         self.result_scroll.add_widget(self.result_label)
         panel.add_widget(self.result_scroll)
         self.content.add_widget(panel)
+
+    def show_add_recipe_popup(self):
+        layout = BoxLayout(
+            orientation='vertical',
+            padding=dp(8),
+            spacing=dp(6),
+        )
+        name_input = TextInput(
+            hint_text='Название рецепта',
+            multiline=False,
+            size_hint_y=None,
+            height=dp(42),
+        )
+        products_hint = ', '.join(self.manager.list_products())
+        ingredients_input = TextInput(
+            hint_text='Ингредиенты: по одной строке «Продукт: граммы»\nДоступно: %s' % products_hint,
+            multiline=True,
+        )
+        layout.add_widget(name_input)
+        layout.add_widget(ingredients_input)
+
+        actions = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=dp(48),
+            spacing=dp(6),
+        )
+        save_button = Button(
+            text='Сохранить',
+            background_normal='',
+            background_color=COLORS['gold'],
+            color=COLORS['ink'],
+        )
+        cancel_button = Button(
+            text='Отмена',
+            background_normal='',
+            background_color=COLORS['brown'],
+            color=COLORS['light'],
+        )
+        actions.add_widget(save_button)
+        actions.add_widget(cancel_button)
+        layout.add_widget(actions)
+
+        popup = Popup(
+            title='Новый рецепт',
+            content=layout,
+            size_hint=(0.92, 0.68),
+            title_color=COLORS['ink'],
+            separator_color=COLORS['gold'],
+        )
+        cancel_button.bind(on_release=lambda *_args: popup.dismiss())
+        save_button.bind(on_release=lambda *_args: self.save_recipe_from_popup(
+            popup,
+            name_input.text,
+            ingredients_input.text,
+        ))
+        popup.open()
+
+    def save_recipe_from_popup(self, popup, name, ingredients_text):
+        ingredients = {}
+        try:
+            for line in ingredients_text.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                if ':' not in line:
+                    raise ValueError('Формат строки: «Продукт: граммы»')
+                ingredient_name, grams = line.split(':', 1)
+                ingredient_name = ingredient_name.strip()
+                grams = grams.strip()
+                if ingredient_name in ingredients:
+                    raise ValueError('Продукт указан дважды: %s' % ingredient_name)
+                ingredients[ingredient_name] = grams
+
+            self.manager.add_recipe(name, ingredients)
+        except (KeyError, ValueError) as error:
+            self.show_popup('Ошибка', str(error))
+            return
+
+        popup.dismiss()
+        self.show_popup('Сохранено', 'Рецепт «%s» добавлен' % name.strip())
+        self.show_recipes()
+
+    def confirm_delete_recipe(self):
+        recipe_names = self.manager.list_recipes()
+        if not recipe_names:
+            self.show_popup('Ошибка', 'Нет рецептов для удаления')
+            return
+
+        layout = BoxLayout(
+            orientation='vertical',
+            padding=dp(10),
+            spacing=dp(8),
+        )
+        spinner = Spinner(
+            text=recipe_names[0],
+            values=recipe_names,
+            background_normal='',
+            background_color=COLORS['light'],
+            color=COLORS['ink'],
+            size_hint_y=None,
+            height=dp(48),
+        )
+        layout.add_widget(spinner)
+        actions = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=dp(48),
+            spacing=dp(6),
+        )
+        delete_button = Button(
+            text='Удалить',
+            background_normal='',
+            background_color=COLORS['brown'],
+            color=COLORS['light'],
+        )
+        cancel_button = Button(
+            text='Отмена',
+            background_normal='',
+            background_color=COLORS['gold'],
+            color=COLORS['ink'],
+        )
+        actions.add_widget(delete_button)
+        actions.add_widget(cancel_button)
+        layout.add_widget(actions)
+
+        popup = Popup(
+            title='Удаление рецепта',
+            content=layout,
+            size_hint=(0.82, 0.42),
+            title_color=COLORS['ink'],
+            separator_color=COLORS['gold'],
+        )
+        cancel_button.bind(on_release=lambda *_args: popup.dismiss())
+
+        def delete_selected(*_args):
+            try:
+                self.manager.delete_recipe(spinner.text)
+            except (KeyError, ValueError) as error:
+                self.show_popup('Ошибка', str(error))
+                return
+            popup.dismiss()
+            self.show_popup('Удалено', 'Рецепт «%s» удалён' % spinner.text)
+            self.show_recipes()
+
+        delete_button.bind(on_release=delete_selected)
+        popup.open()
 
     def _resize_result(self, instance, size):
         instance.height = max(size[1], dp(120))

@@ -55,6 +55,41 @@ class CostManager:
     def update_product_price(self, name, price):
         return self.set_product_price(name, price)
 
+    def add_recipe(self, name, ingredients):
+        name = str(name).strip()
+        if not name:
+            raise ValueError('Введите название рецепта')
+        if name in self.recipes():
+            raise KeyError('Рецепт уже существует: %s' % name)
+        if not isinstance(ingredients, dict) or not ingredients:
+            raise ValueError('Добавьте хотя бы один ингредиент')
+
+        recipe = {}
+        for ingredient_name, grams in ingredients.items():
+            ingredient_name = str(ingredient_name).strip()
+            if not ingredient_name:
+                raise ValueError('Название ингредиента не может быть пустым')
+            if ingredient_name not in self.products():
+                raise KeyError('Неизвестный продукт: %s' % ingredient_name)
+            try:
+                grams = float(str(grams).strip().replace(',', '.'))
+            except (TypeError, ValueError):
+                raise ValueError('Введите корректный вес для продукта: %s' % ingredient_name)
+            if grams <= 0:
+                raise ValueError('Вес ингредиента должен быть больше нуля')
+            recipe[ingredient_name] = grams
+
+        self.recipes()[name] = recipe
+        self.save_products_and_recipes(self.products_and_recipes)
+        return recipe
+
+    def delete_recipe(self, name):
+        name = str(name).strip()
+        if name not in self.recipes():
+            raise KeyError('Неизвестный рецепт: %s' % name)
+        del self.recipes()[name]
+        self.save_products_and_recipes(self.products_and_recipes)
+
     def calculate_recipe(self, recipe_name, markup_percent=0):
         if recipe_name not in self.recipes():
             raise KeyError('Неизвестный рецепт: %s' % recipe_name)
